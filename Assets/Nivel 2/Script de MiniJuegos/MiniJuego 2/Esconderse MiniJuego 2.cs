@@ -7,15 +7,22 @@ public class EsconderseMiniJuego2 : MonoBehaviour
     [SerializeField] private BoxCollider ColliderJugador;
     [SerializeField] private bool Escondido = false;
     [SerializeField] GameObject Canvas_Texto_Esconderse;
+    [SerializeField] GameObject Canvas_Texto_Salir; // Nuevo texto para cuando ya está escondido
 
     private bool enZonaEscondite = false;
 
     private void Awake()
     {
         movimiento = GetComponent<MovimientojugadorMiniJuego2>();
+
         if (Canvas_Texto_Esconderse != null)
         {
             Canvas_Texto_Esconderse.SetActive(false);
+        }
+
+        if (Canvas_Texto_Salir != null)
+        {
+            Canvas_Texto_Salir.SetActive(false);
         }
     }
 
@@ -31,12 +38,8 @@ public class EsconderseMiniJuego2 : MonoBehaviour
     {
         if (col.CompareTag("Escondite"))
         {
-            if (Canvas_Texto_Esconderse != null && !Escondido)
-            {
-                Canvas_Texto_Esconderse.SetActive(true);
-            }
-
             enZonaEscondite = true;
+            ActualizarTextosUI();
             Debug.Log("Entraste a un area de escondite");
         }
     }
@@ -45,12 +48,13 @@ public class EsconderseMiniJuego2 : MonoBehaviour
     {
         if (col.CompareTag("Escondite"))
         {
-            if (Canvas_Texto_Esconderse != null)
+            // Solo ocultamos todo y sacamos de zona si NO está escondido actualmente
+            if (!Escondido)
             {
-                Canvas_Texto_Esconderse.SetActive(false);
+                enZonaEscondite = false;
+                ActualizarTextosUI();
+                Debug.Log("Saliste del area de escondite");
             }
-            enZonaEscondite = false;
-            Debug.Log("Saliste del area de escondite");
         }
     }
 
@@ -67,16 +71,27 @@ public class EsconderseMiniJuego2 : MonoBehaviour
         // Activamos o desactivamos el movimiento del personaje y la cámara
         if (movimiento != null)
         {
-            // Si está escondido (true), el movimiento se deshabilita (false)
             movimiento.SetMovimientoHabilitado(!Escondido);
         }
 
-        // Actualizamos el texto del canvas según el estado
-        if (Canvas_Texto_Esconderse != null)
-        {
-            Canvas_Texto_Esconderse.SetActive(!Escondido && enZonaEscondite);
-        }
+        // Actualizamos cuál de los dos textos debe verse
+        ActualizarTextosUI();
 
         Debug.Log(Escondido ? "El jugador se escondio" : "El jugador ha salido del escondite");
+    }
+
+    private void ActualizarTextosUI()
+    {
+        if (Canvas_Texto_Esconderse != null)
+        {
+            // Se muestra solo si está en la zona y NO está escondido
+            Canvas_Texto_Esconderse.SetActive(enZonaEscondite && !Escondido);
+        }
+
+        if (Canvas_Texto_Salir != null)
+        {
+            // Se muestra únicamente mientras esté escondido
+            Canvas_Texto_Salir.SetActive(Escondido);
+        }
     }
 }
