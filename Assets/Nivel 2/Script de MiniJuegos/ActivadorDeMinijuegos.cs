@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using TMPro; // Necesario para controlar el TextMeshPro del World Space Canvas
 
 public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable
 {
@@ -11,12 +12,16 @@ public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable
     [Header("Referencia a la Cámara Principal")]
     [SerializeField] private NewCamara camaraScript;
 
-    [Header("Configuración del Televisor y Pistas (0 a 9)")]
-    [Tooltip("Arrastra el Renderer del televisor donde cambiará el material.")]
-    [SerializeField] private Renderer televisorRenderer;
+    [Header("Configuración de Pista en Pantalla (World Space)")]
+    [Tooltip("Arrastra aquí el componente TextMeshProUGUI del Canvas World Space de esta consola/televisor.")]
+    [SerializeField] private TMP_Text textoNumeroPantalla;
 
-    [Tooltip("Lista de 10 materiales que representan los números del 0 al 9.")]
-    [SerializeField] private Material[] materialesNumeros = new Material[10];
+    [Tooltip("Carácter que se muestra en la pantalla antes de completar el minijuego (ej. '#' o vacío).")]
+    [SerializeField] private string textoPorDefecto = "#";
+
+    [Header("Conexión con el Candado")]
+    [Tooltip("Opcional: Arrastra el CandadoCombinacion para notificarle al instante. Si se deja vacío, lo buscará automáticamente.")]
+    [SerializeField] private CandadoCombinacion candadoCombinacion;
 
     private IMiniJuego miniJuegoInterface;
 
@@ -46,11 +51,21 @@ public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable
         {
             camaraScript = FindFirstObjectByType<NewCamara>();
         }
+
+        if (candadoCombinacion == null)
+        {
+            candadoCombinacion = FindFirstObjectByType<CandadoCombinacion>();
+        }
+
+        // Inicializamos el texto de la pantalla por defecto (# o vacío)
+        if (textoNumeroPantalla != null)
+        {
+            textoNumeroPantalla.text = textoPorDefecto;
+        }
     }
 
     public void Interactuar()
     {
-        // 2. Si ya se completó, evitamos que se vuelva a abrir
         if (minijuegoCompletado)
         {
             Debug.Log("Este minijuego ya fue completado y el televisor ya mostró su pista.");
@@ -97,7 +112,7 @@ public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable
         if (!minijuegoCompletado)
         {
             minijuegoCompletado = true;
-            AsignarMaterialAleatorioATelevisor();
+            AsignarNumeroAleatorioAPantalla();
         }
 
         // Guardar partida al regresar al nivel normal
@@ -108,19 +123,27 @@ public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable
         }
     }
 
-    private void AsignarMaterialAleatorioATelevisor()
+    private void AsignarNumeroAleatorioAPantalla()
     {
-        if (materialesNumeros != null && materialesNumeros.Length >= 10 && televisorRenderer != null)
+        numeroAsignado = Random.Range(0, 10);
+
+        // Actualizamos el TextMeshPro del World Space Canvas
+        if (textoNumeroPantalla != null)
         {
-            numeroAsignado = Random.Range(0, 10);
-
-            televisorRenderer.material = materialesNumeros[numeroAsignado];
-
-            Debug.Log($"Minijuego completado. Número asignado para el candado: {numeroAsignado}");
-
-            // TODO: Aquí puedes guardar este `numeroAsignado` en un GameManager o gestor de contraseñas 
-            // para que el candado lo pueda leer al juntar los 3 minijuegos.
+            textoNumeroPantalla.text = numeroAsignado.ToString();
         }
+        else
+        {
+            Debug.LogWarning($"⚠ No se asignó 'textoNumeroPantalla' en {gameObject.name}, pero el número generado es: {numeroAsignado}");
+        }
+
+        // Enviamos la actualización inmediata a CandadoCombinacion (quien a su vez se lo pasa a CandadoControllerNivel2)
+        if (candadoCombinacion != null)
+        {
+            candadoCombinacion.SincronizarCodigoConTelevisores();
+        }
+
+        Debug.Log($"Minijuego completado. Número asignado en pantalla y enviado al candado: {numeroAsignado}");
     }
 
     public int GetNumeroAsignado()

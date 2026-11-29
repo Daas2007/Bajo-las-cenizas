@@ -41,7 +41,9 @@ Material:
     m_Ints: []
     m_Floats:
     - _Metallic: 1
-    - _Smoothness: 0.55
-    m_Colors: []
+    - _Smoothness: 0.71
+    m_Colors:
+    - _BaseColor: {r: 0.91823894, g: 0.7353108, b: 0.19346526, a: 1}
+    - _Color: {r: 0.918239, g: 0.7353108, b: 0.19346523, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
