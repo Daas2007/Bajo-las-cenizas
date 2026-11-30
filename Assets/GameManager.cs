@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.SceneManagement;
 using System;
 using System.Collections.Generic;
 
@@ -182,7 +183,31 @@ public class GameManager : MonoBehaviour
         // Reset inventario de cristales
         cristalesObtenidos = 0;
     }
+    public void ReiniciarEscenaCompleta(bool borrarGuardado = false)
+    {
+        // 1. Restaurar el tiempo y controles por si se llama desde Pausa o Pantalla de Muerte
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
 
+        // 2. Opcional: borrar el archivo de guardado si quieres un reinicio desde cero absoluto
+        if (borrarGuardado)
+        {
+            SistemaGuardar.BorrarArchivo();
+            muertes = 0;
+            muertesPorHabitacion.Clear();
+            introduccionMostrada = false;
+        }
+
+        // 3. Limpiar variables internas del GameManager antes de recargar
+        ReiniciarEstado();
+
+        // 4. Recargar la escena activa actualmente desde cero
+        Scene escenaActual = SceneManager.GetActiveScene();
+        SceneManager.LoadScene(escenaActual.buildIndex);
+
+        Debug.Log($"🔄 [GameManager] Escena '{escenaActual.name}' reiniciada completamente.");
+    }
     // ------------------- NUEVA PARTIDA -------------------
     public void NuevaPartida()
     {

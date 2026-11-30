@@ -20,29 +20,36 @@ public class PantallaDeMuerte : MonoBehaviour
 
     private Image fondo;
     private Image loadingImage;
+    private bool pantallaActiva = false;
 
-    void Start()
+    void Awake()
     {
-        fondo = panelMuerte.GetComponent<Image>();
-        panelMuerte.SetActive(false);
-        textoMoriste.gameObject.SetActive(false);
-        botonReintentar.SetActive(false);
-        botonSalir.SetActive(false);
+        if (panelMuerte != null)
+            fondo = panelMuerte.GetComponent<Image>();
 
         if (panelLoading != null)
         {
             loadingImage = panelLoading.GetComponent<Image>();
             panelLoading.SetActive(false);
         }
+
+        // Solo ocultamos los elementos al iniciar si todavía no se ha disparado la muerte
+        if (!pantallaActiva)
+        {
+            if (textoMoriste != null) textoMoriste.gameObject.SetActive(false);
+            if (botonReintentar != null) botonReintentar.SetActive(false);
+            if (botonSalir != null) botonSalir.SetActive(false);
+        }
     }
 
     public void ActivarPantallaMuerte()
     {
-        panelMuerte.SetActive(true);
+        pantallaActiva = true;
 
-        textoMoriste.gameObject.SetActive(true);
-        botonReintentar.SetActive(true);
-        botonSalir.SetActive(true);
+        if (panelMuerte != null) panelMuerte.SetActive(true);
+        if (textoMoriste != null) textoMoriste.gameObject.SetActive(true);
+        if (botonReintentar != null) botonReintentar.SetActive(true);
+        if (botonSalir != null) botonSalir.SetActive(true);
 
         if (gameplayUI != null) gameplayUI.SetActive(false);
 
@@ -57,18 +64,23 @@ public class PantallaDeMuerte : MonoBehaviour
         Cursor.visible = true;
     }
 
-
     public void Reintentar()
     {
-        panelMuerte.SetActive(false);
-        CanvasController cc = FindObjectOfType<CanvasController>();
-        if (cc != null) cc.ReintentarDesdeMuerte();
-        cc.panelUIActivo();
+        pantallaActiva = false;
+        if (panelMuerte != null) panelMuerte.SetActive(false);
+
+        CanvasController cc = FindFirstObjectByType<CanvasController>();
+        if (cc != null)
+        {
+            cc.ReintentarDesdeMuerte();
+            cc.panelUIActivo();
+        }
     }
 
     public void SalirAlMenu()
     {
-        panelMuerte.SetActive(false);
+        pantallaActiva = false;
+        if (panelMuerte != null) panelMuerte.SetActive(false);
         StartCoroutine(SalirMenuCoroutine("MainMenu"));
     }
 

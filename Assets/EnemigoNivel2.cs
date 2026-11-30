@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -14,20 +15,51 @@ public class EnemigoNivel2 : MonoBehaviour
     [SerializeField] private string parametroCaminar = "estaCaminando";
     [SerializeField] private string parametroAtaque = "atacar";
 
+    [Header("Detección / Área de matar")]
+    [SerializeField] private BoxCollider areaDeteccion;
+    [SerializeField] private PantallaDeMuerte pantallaDeMuerte;
+
+    [Header("Audio (Opcional)")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip sonidoMuerte;
+
     private NavMeshAgent agent;
     private Animator anim;
+    private Vector3 posicionInicial;
+    private Quaternion rotacionInicial;
 
     private float cronometroAtaque = 0f;
+    private bool jugadorMuerto = false;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         anim = GetComponent<Animator>();
+
+        posicionInicial = transform.position;
+        rotacionInicial = transform.rotation;
+
+        // Incluye objetos inactivos por si PanelMuerte empieza desactivado
+        if (pantallaDeMuerte == null)
+        {
+            pantallaDeMuerte = FindFirstObjectByType<PantallaDeMuerte>(FindObjectsInactive.Include);
+        }
+
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+
+        if (areaDeteccion != null)
+        {
+            areaDeteccion.isTrigger = true;
+        }
     }
 
     private void OnEnable()
     {
-        // Buscar al jugador por Tag solo si no se asignó desde el Inspector
+        jugadorMuerto = false;
+
         if (Jugador == null)
         {
             GameObject objJugador = GameObject.FindWithTag("Player");
@@ -41,7 +73,6 @@ public class EnemigoNivel2 : MonoBehaviour
             }
         }
 
-        // Asegurar que el NavMeshAgent esté activo de inmediato
         if (agent != null)
         {
             agent.enabled = true;
@@ -53,13 +84,12 @@ public class EnemigoNivel2 : MonoBehaviour
 
     private void Update()
     {
-        if (Jugador == null || agent == null || !agent.enabled) return;
+        if (jugadorMuerto || Jugador == null || agent == null || !agent.enabled) return;
 
         float distanciaAlJugador = Vector3.Distance(transform.position, Jugador.position);
 
         if (distanciaAlJugador <= distanciaAtaque)
         {
-            // Detener el movimiento y cambiar animación a Idle
             agent.isStopped = true;
             anim.SetBool(parametroCaminar, false);
 
@@ -72,11 +102,9 @@ public class EnemigoNivel2 : MonoBehaviour
         }
         else
         {
-            // Perseguir al jugador
             agent.isStopped = false;
             agent.SetDestination(Jugador.position);
 
-            // Activar la animación Caminar si hay movimiento en el NavMesh
             bool moviendose = agent.velocity.sqrMagnitude > 0.1f;
             anim.SetBool(parametroCaminar, moviendose);
         }
@@ -84,7 +112,6 @@ public class EnemigoNivel2 : MonoBehaviour
 
     private void EjecutarAtaque()
     {
-        // Mirar hacia el jugador al atacar
         Vector3 direccion = (Jugador.position - transform.position).normalized;
         direccion.y = 0;
         if (direccion != Vector3.zero)
@@ -92,8 +119,101 @@ public class EnemigoNivel2 : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(direccion);
         }
 
-        // Transición a la animación Ataque
         anim.SetTrigger(parametroAtaque);
         Debug.Log("⚔️ EnemigoNivel2 atacó al jugador.");
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (jugadorMuerto) return;
+        if (areaDeteccion != null && other == areaDeteccion) return;
+
+        if (other.CompareTag("Player"))
+        {
+            MatarJugador();
+        }
+    }
+
+    public void MatarJugador()
+    {
+        if (jugadorMuerto) return;
+        jugadorMuerto = true;
+
+        anim.SetBool(parametroCaminar, false);
+        anim.SetTrigger(parametroAtaque);
+
+        if (agent != null && agent.enabled)
+        {
+            agent.isStopped = true;
+        }
+
+        StartCoroutine(SecuenciaMuerte());
+    }
+
+    private IEnumerator SecuenciaMuerte()
+    {
+        // 1. Girar al jugador hacia el enemigo y bloquear movimiento
+        GameObject jugadorObj = GameObject.FindGameObjectWithTag("Player");
+        if (jugadorObj != null)
+        {
+            Vector3 direccion = (transform.position - jugadorObj.transform.position).normalized;
+            direccion.y = 0f;
+            if (direccion != Vector3.zero)
+            {
+                jugadorObj.transform.rotation = Quaternion.LookRotation(direccion);
+            }
+
+            MovimientoPersonaje mov = jugadorObj.GetComponent<MovimientoPersonaje>();
+            if (mov != null) mov.enabled = false;
+        }
+
+        // 2. Sonido de muerte
+        if (sonidoMuerte != null && audioSource != null)
+        {
+            audioSource.ignoreListenerPause = true;
+            audioSource.PlayOneShot(sonidoMuerte);
+        }
+
+        // 3. Fade rápido igual que en el Nivel 1
+        yield return new WaitForSeconds(0.5f);
+        CanvasController cv = FindFirstObjectByType<CanvasController>();
+        if (cv != null)
+        {
+            yield return cv.CanvasFadeInRapido();
+        }
+
+        // 4. Registrar muerte y activar pantalla de muerte directamente
+        GameManager.Instancia?.RegistrarMuerte();
+
+        if (pantallaDeMuerte != null)
+        {
+            pantallaDeMuerte.ActivarPantallaMuerte();
+        }
+        else
+        {
+            Debug.LogError("[EnemigoNivel2] No se encontró PantallaDeMuerte. Arrástrala en el Inspector.");
+        }
+
+        // 5. Regresar enemigo a su posición inicial
+        ResetEnemigo();
+
+        Debug.Log("HAS MUERTO (Nivel 2)");
+    }
+
+    public void ResetEnemigo()
+    {
+        if (agent != null && agent.isOnNavMesh)
+            agent.Warp(posicionInicial);
+        else
+            transform.position = posicionInicial;
+
+        transform.rotation = rotacionInicial;
+        if (agent != null && agent.enabled)
+        {
+            agent.isStopped = true;
+            agent.ResetPath();
+            agent.velocity = Vector3.zero;
+        }
+        anim.SetBool(parametroCaminar, false);
     }
 }
