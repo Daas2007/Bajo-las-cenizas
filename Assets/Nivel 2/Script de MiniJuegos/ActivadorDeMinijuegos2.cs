@@ -1,4 +1,4 @@
-using UnityEngine;
+Ôªøusing UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
@@ -8,17 +8,17 @@ public class ActivadorDeMinijuegos2 : MonoBehaviour, IInteractuable, IProveedorD
     [SerializeField] private GameObject canvasDeMinijuego;
     [SerializeField] private GameObject scriptMinijuegoObject;
 
-    [Tooltip("Opcional: Arrastra aquÌ el botÛn de 'Finalizar' de este Canvas para conectarlo autom·ticamente.")]
+    [Tooltip("Opcional: Arrastra aqu√≠ el bot√≥n de 'Finalizar' de este Canvas para conectarlo autom√°ticamente.")]
     [SerializeField] private Button botonFinalizarMinijuego;
 
-    [Header("Referencia a la C·mara Principal")]
+    [Header("Referencia a la C√°mara Principal")]
     [SerializeField] private NewCamara camaraScript;
 
-    [Header("ConfiguraciÛn de Pista en Pantalla (World Space)")]
+    [Header("Configuraci√≥n de Pista en Pantalla (World Space)")]
     [SerializeField] private TMP_Text textoNumeroPantalla;
     [SerializeField] private string textoPorDefecto = "#";
 
-    [Header("ConexiÛn con el Candado")]
+    [Header("Conexi√≥n con el Candado")]
     [SerializeField] private CandadoCombinacion candadoCombinacion;
 
     private IMiniJuego miniJuegoInterface;
@@ -58,7 +58,7 @@ public class ActivadorDeMinijuegos2 : MonoBehaviour, IInteractuable, IProveedorD
     {
         if (minijuegoCompletado)
         {
-            Debug.Log("Este minijuego ya fue completado y el televisor ya mostrÛ su pista.");
+            Debug.Log("Este minijuego ya fue completado y el televisor ya mostr√≥ su pista.");
             return;
         }
 
@@ -77,6 +77,27 @@ public class ActivadorDeMinijuegos2 : MonoBehaviour, IInteractuable, IProveedorD
     public void AbandonarMinijuegoTemporalmente()
     {
         CerrarMinijuego(false);
+    }
+
+    /// <summary>
+    /// Cierra el minijuego al perder/fallar: devuelve el control al jugador y descarga la escena
+    /// para que al volver a interactuar se cargue desde 0, sin dar n√∫mero ni marcarlo como completado.
+    /// </summary>
+    public void CerrarYReiniciarPorDerrota()
+    {
+        minijuegoAbierto = false;
+        minijuegoCompletado = false;
+
+        if (miniJuegoInterface != null)
+        {
+            // Descarga/limpia la escena del minijuego para que la pr√≥xima vez inicie desde 0
+            miniJuegoInterface.FinalizarMiniJuego();
+        }
+
+        if (canvasDeMinijuego != null) canvasDeMinijuego.SetActive(false);
+        if (camaraScript != null) camaraScript.SalirModoUI();
+
+        Debug.Log("üíÄ Minijuego 2 cerrado por derrota. Se reiniciar√° desde 0 al volver a entrar.");
     }
 
     public void CerrarMinijuego(bool fueCompletado = true)
@@ -102,7 +123,7 @@ public class ActivadorDeMinijuegos2 : MonoBehaviour, IInteractuable, IProveedorD
             if (GameManager.Instancia != null)
             {
                 GameManager.Instancia.GuardarPartida();
-                Debug.Log("Se GuardÛ Partida A TravÈs Del Minijuego");
+                Debug.Log("Se Guard√≥ Partida A Trav√©s Del Minijuego");
             }
         }
     }

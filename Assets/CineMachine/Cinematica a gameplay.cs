@@ -11,6 +11,10 @@ public class Cinematicaagameplay : MonoBehaviour
     [SerializeField] GameObject MensajeParaSaltarCinematica;
     [SerializeField] bool ConfirmacionParaSaltar = false;
 
+    [Header("Permiso Para Saltar")]
+    [SerializeField] bool PermitirSalto;
+
+
     private void Awake()
     {
         MensajeParaSaltarCinematica.SetActive(false);
@@ -46,7 +50,7 @@ public class Cinematicaagameplay : MonoBehaviour
     }
     void CancelarCinematica()
     {
-        if (Input.anyKeyDown && !ConfirmacionParaSaltar)
+        if (Input.anyKeyDown && !ConfirmacionParaSaltar && PermitirSalto != false)
         {
             MensajeParaSaltarCinematica.SetActive(true);
             ConfirmacionParaSaltar = true;

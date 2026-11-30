@@ -22,6 +22,10 @@ public class MiniEnemigoController : MonoBehaviour, IInteractuable
     [Tooltip("Opcional: Si se deja vacío, usará automáticamente la posición donde inició en la escena")]
     public Transform tvDeOrigen;
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip sonidoAparicion;
+
     private NavMeshAgent agent;
     private Collider col;
     private Animator animator;
@@ -47,6 +51,17 @@ public class MiniEnemigoController : MonoBehaviour, IInteractuable
         col = GetComponent<Collider>();
         // Busca el Animator en este objeto o en el modelo hijo
         animator = GetComponentInChildren<Animator>();
+
+        // Configuración automática de AudioSource si no está asignado
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                audioSource = gameObject.AddComponent<AudioSource>();
+            }
+        }
+        audioSource.playOnAwake = false;
 
         // 1. Guardamos su punto de origen exacto al iniciar el juego
         posicionInicial = transform.position;
@@ -76,6 +91,9 @@ public class MiniEnemigoController : MonoBehaviour, IInteractuable
         RestaurarTransparencia();
         ActualizarAnimaciones(false, false);
 
+        // Reproducir sonido cada vez que aparezca
+        ReproducirSonidoAparicion();
+
         if (televisorPrincipal == null)
         {
             GameObject tvObj = GameObject.FindWithTag("TVPrincipal");
@@ -83,6 +101,14 @@ public class MiniEnemigoController : MonoBehaviour, IInteractuable
         }
 
         MoverHaciaTV();
+    }
+
+    private void ReproducirSonidoAparicion()
+    {
+        if (sonidoAparicion != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(sonidoAparicion);
+        }
     }
 
     private void Update()

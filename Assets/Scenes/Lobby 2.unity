@@ -610,19 +610,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8798989365121591525, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -13.776596
+      value: -19.32
       objectReference: {fileID: 0}
     - target: {fileID: 8798989365121591525, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 4.115
+      value: 4.5
       objectReference: {fileID: 0}
     - target: {fileID: 8798989365121591525, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -21.127
+      value: 8.822
       objectReference: {fileID: 0}
     - target: {fileID: 8798989365121591525, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.99894273
+      value: 0.7627248
       objectReference: {fileID: 0}
     - target: {fileID: 8798989365121591525, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: m_LocalRotation.x
@@ -630,7 +630,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8798989365121591525, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.04597325
+      value: 0.64672315
       objectReference: {fileID: 0}
     - target: {fileID: 8798989365121591525, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: m_LocalRotation.z
@@ -642,7 +642,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8798989365121591525, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: -5.27
+      value: 80.59
       objectReference: {fileID: 0}
     - target: {fileID: 8798989365121591525, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -664,6 +664,82 @@ PrefabInstance:
       propertyPath: cuadroNPCGuia
       value: 
       objectReference: {fileID: 688310329}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.size
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[0].texto
+      value: Vaya que sorpresa, enserio lograste escapar de la criatura
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[1].texto
+      value: "\xBF\xA1QUE SE SUPONE QUE ERA ESA COSA?!"
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[2].texto
+      value: No lo se, nunca lo habia visto hasta que tu llegaste
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[3].texto
+      value: "\xBFInsinuas que yo lo trage aqui?"
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[5].texto
+      value: Es una posibilidad, pero no estoy seguro...
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[6].texto
+      value: "Bueno \xBFahora que hago para escapar de este lugar?"
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[7].texto
+      value: Entra a la puerta de mi izquierda
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[8].texto
+      value: Esta vez no podre ir a guiarte, pero confio que lo conseguiras
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[9].texto
+      value: "\xBFAlguna recomendacion?"
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[10].texto
+      value: "Mmm... intenca agarrar a los peque\xF1os"
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[11].texto
+      value: "Mmm... intenca agarrar a los peque\xF1os"
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[1].tipoCuadro
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[5].tipoCuadro
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[6].tipoCuadro
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[7].tipoCuadro
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[9].tipoCuadro
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[10].tipoCuadro
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
+      propertyPath: dialogos.Array.data[11].tipoCuadro
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11739,6 +11815,7 @@ MonoBehaviour:
   Gameplay_Obj: {fileID: 6834697939030582654}
   MensajeParaSaltarCinematica: {fileID: 631400425}
   ConfirmacionParaSaltar: 0
+  PermitirSalto: 0
 --- !u!4 &1391425199
 Transform:
   m_ObjectHideFlags: 0
