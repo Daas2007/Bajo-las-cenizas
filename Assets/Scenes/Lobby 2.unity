@@ -17595,6 +17595,10 @@ PrefabInstance:
       propertyPath: TextoDetect
       value: 
       objectReference: {fileID: 5849399305964147290}
+    - target: {fileID: 8865878418773741506, guid: 76f84531b2566254e8cd4999dafbc506, type: 3}
+      propertyPath: iniciarConLinterna
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

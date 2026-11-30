@@ -3,6 +3,11 @@ using System.Collections;
 
 public class JugadorLinterna : MonoBehaviour
 {
+    [Header("Configuración Inicial")]
+    [Tooltip("Activa esta casilla si el jugador debe empezar esta escena ya con la linterna equipada.")]
+    [SerializeField] private bool iniciarConLinterna = false;
+    [SerializeField] private bool iniciarEncendida = false;
+
     [Header("Referencias")]
     [SerializeField] GameObject linternaObjeto;
     [SerializeField] GameObject luzLinterna;
@@ -24,13 +29,23 @@ public class JugadorLinterna : MonoBehaviour
 
     void Awake()
     {
-        movimientoJugador = FindObjectOfType<MovimientoPersonaje>();
+        movimientoJugador = FindFirstObjectByType<MovimientoPersonaje>();
     }
 
     void Start()
     {
-        linternaObjeto.SetActive(false);
-        luzLinterna.SetActive(false);
+        if (iniciarConLinterna)
+        {
+            if (iniciarEncendida)
+                DarLinternaEncendida();
+            else
+                DarLinterna();
+        }
+        else
+        {
+            if (linternaObjeto != null) linternaObjeto.SetActive(false);
+            if (luzLinterna != null) luzLinterna.SetActive(false);
+        }
     }
 
     void Update()
@@ -43,7 +58,7 @@ public class JugadorLinterna : MonoBehaviour
             ToggleLinterna();
         }
 
-        if (luzLinterna.activeSelf)
+        if (luzLinterna != null && luzLinterna.activeSelf)
         {
             DetectarEnemigoConLuz();
         }
@@ -63,38 +78,47 @@ public class JugadorLinterna : MonoBehaviour
         GameManager gm = GameManager.Instancia;
         if (gm != null) gm.tieneLinterna = true;
 
-        TutorialInteractivo tutorial = FindObjectOfType<TutorialInteractivo>();
+        TutorialInteractivo tutorial = FindFirstObjectByType<TutorialInteractivo>();
         if (tutorial != null) tutorial.NotificarLinternaRecogida();
 
         if (movimientoJugador != null)
         {
             movimientoJugador.tieneLinterna = true;
             Animator anim = movimientoJugador.GetComponent<Animator>();
-            anim.SetBool("TieneLinterna", true);
-            anim.SetBool("AgarraLinterna", true);
-            StartCoroutine(ResetBool(anim, "AgarraLinterna"));
+            if (anim != null)
+            {
+                anim.SetBool("TieneLinterna", true);
+                anim.SetBool("AgarraLinterna", true);
+                StartCoroutine(ResetBool(anim, "AgarraLinterna"));
+            }
         }
     }
 
     public void DarLinternaEncendida()
     {
         tieneLinterna = true;
-        linternaObjeto.SetActive(true);
-        luzLinterna.SetActive(true);
+        if (linternaObjeto != null) linternaObjeto.SetActive(true);
+        if (luzLinterna != null) luzLinterna.SetActive(true);
+
+        GameManager gm = GameManager.Instancia;
+        if (gm != null) gm.tieneLinterna = true;
 
         if (source != null && sonidoEncender != null)
             source.PlayOneShot(sonidoEncender);
 
-        TutorialInteractivo tutorial = FindObjectOfType<TutorialInteractivo>();
+        TutorialInteractivo tutorial = FindFirstObjectByType<TutorialInteractivo>();
         if (tutorial != null) tutorial.NotificarLinternaRecogida();
 
         if (movimientoJugador != null)
         {
             movimientoJugador.tieneLinterna = true;
             Animator anim = movimientoJugador.GetComponent<Animator>();
-            anim.SetBool("TieneLinterna", true);
-            anim.SetBool("AgarraLinterna", true);
-            StartCoroutine(ResetBool(anim, "AgarraLinterna"));
+            if (anim != null)
+            {
+                anim.SetBool("TieneLinterna", true);
+                anim.SetBool("AgarraLinterna", true);
+                StartCoroutine(ResetBool(anim, "AgarraLinterna"));
+            }
         }
     }
 
@@ -106,7 +130,7 @@ public class JugadorLinterna : MonoBehaviour
         if (source != null && sonidoEncender != null)
             source.PlayOneShot(sonidoEncender);
 
-        TutorialInteractivo tutorial = FindObjectOfType<TutorialInteractivo>();
+        TutorialInteractivo tutorial = FindFirstObjectByType<TutorialInteractivo>();
         if (tutorial != null && nuevoEstado) tutorial.SiguientePaso();
     }
 
@@ -120,13 +144,13 @@ public class JugadorLinterna : MonoBehaviour
             EnemigoVentana enemigo = hit.collider.GetComponent<EnemigoVentana>();
             if (enemigo != null)
             {
-                enemigo.SetIluminado(true);   // 🔹 marcar que recibe luz
+                enemigo.SetIluminado(true);
                 enemigoDetectado = enemigo;
             }
         }
         else if (enemigoDetectado != null)
         {
-            enemigoDetectado.SetIluminado(false); // 🔹 apagar flag si ya no recibe luz
+            enemigoDetectado.SetIluminado(false);
             enemigoDetectado = null;
         }
     }
@@ -138,15 +162,25 @@ public class JugadorLinterna : MonoBehaviour
 
     public void ResetLinterna()
     {
+        // Si esta escena está configurada para empezar con linterna, la conserva al reiniciar
+        if (iniciarConLinterna)
+        {
+            if (iniciarEncendida)
+                DarLinternaEncendida();
+            else
+                DarLinterna();
+            return;
+        }
+
         tieneLinterna = false;
-        linternaObjeto.SetActive(false);
-        luzLinterna.SetActive(false);
+        if (linternaObjeto != null) linternaObjeto.SetActive(false);
+        if (luzLinterna != null) luzLinterna.SetActive(false);
 
         if (movimientoJugador != null)
         {
             movimientoJugador.tieneLinterna = false;
             Animator anim = movimientoJugador.GetComponent<Animator>();
-            anim.SetBool("TieneLinterna", false);
+            if (anim != null) anim.SetBool("TieneLinterna", false);
         }
     }
 
