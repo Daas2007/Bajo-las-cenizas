@@ -12,9 +12,9 @@ public class MiniJuego2 : MonoBehaviour, IMiniJuego
 
     [Header("Estado del Minijuego")]
     [SerializeField] private bool estaActivo = false;
+    private bool escenaYaCargada = false; // Controla si la escena sigue en memoria
 
     [Header("Elementos a Ocultar en la Escena Principal")]
-    [Tooltip("Arrastra aquí el GameObject del Jugador o elementos que deban apagarse durante el minijuego.")]
     [SerializeField] private List<GameObject> objetosParaDesactivar = new List<GameObject>();
 
     private Coroutine rutinaCarga;
@@ -22,105 +22,106 @@ public class MiniJuego2 : MonoBehaviour, IMiniJuego
 
     private void Awake()
     {
-        if (Instance == null)
-        {
-            Instance = this;
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
     }
 
     public void IniciarMiniJuego()
     {
         if (estaActivo) return;
 
-        // 1. Desactivar el movimiento/interacción de la cámara principal mediante su script
-        Camara cam = Camera.main != null ? Camera.main.GetComponent<Camara>() : FindFirstObjectByType<Camara>();
-        if (cam != null)
-        {
-            cam.SetModoUI(true);
-        }
+        AlternarEscenaPrincipal(false);
 
-        // 2. Desactivar todos los objetos de la lista (Jugador, UI de juego, etc.)
-        foreach (GameObject obj in objetosParaDesactivar)
+        // Si la escena ya estaba cargada de un intento anterior, solo la reactivamos
+        if (escenaYaCargada)
         {
-            if (obj != null)
-            {
-                obj.SetActive(false);
-            }
+            AlternarObjetosEscenaMinijuego(true);
+            estaActivo = true;
+            Debug.Log($"▶️ Minijuego Reanudado: {nombreEscenaMinijuego}");
+            return;
         }
 
         if (rutinaCarga != null) StopCoroutine(rutinaCarga);
         rutinaCarga = StartCoroutine(CargarMinijuegoRutina());
     }
 
+    // NUEVO: Pausa el minijuego ocultando su escena y devolviendo al jugador al nivel principal
+    public void PausarMiniJuego()
+    {
+        if (!estaActivo) return;
+
+        AlternarObjetosEscenaMinijuego(false);
+        AlternarEscenaPrincipal(true);
+        estaActivo = false;
+
+        Debug.Log($"⏸️ Minijuego Pausado para defender la sala: {nombreEscenaMinijuego}");
+    }
+
+    // Se llama SOLO cuando se completa el minijuego definitivamente
+    public void FinalizarMiniJuego()
+    {
+        if (!estaActivo && !escenaYaCargada) return;
+
+        if (rutinaDescarga != null) StopCoroutine(rutinaDescarga);
+        rutinaDescarga = StartCoroutine(DescargarMinijuegoRutina());
+    }
+
+    private void AlternarEscenaPrincipal(bool activar)
+    {
+        Camara cam = FindFirstObjectByType<Camara>(FindObjectsInactive.Include);
+        if (cam != null)
+        {
+            cam.gameObject.SetActive(activar);
+            cam.SetModoUI(!activar);
+        }
+
+        foreach (GameObject obj in objetosParaDesactivar)
+        {
+            if (obj != null) obj.SetActive(activar);
+        }
+    }
+
+    private void AlternarObjetosEscenaMinijuego(bool activar)
+    {
+        Scene escenaMinijuego = SceneManager.GetSceneByName(nombreEscenaMinijuego);
+        if (escenaMinijuego.IsValid())
+        {
+            if (activar) SceneManager.SetActiveScene(escenaMinijuego);
+
+            // Apaga o enciende todos los objetos raíz de la escena del minijuego (cámaras, managers, UI)
+            foreach (GameObject rootObj in escenaMinijuego.GetRootGameObjects())
+            {
+                rootObj.SetActive(activar);
+            }
+        }
+    }
+
     private IEnumerator CargarMinijuegoRutina()
     {
         estaActivo = true;
-
         AsyncOperation carga = SceneManager.LoadSceneAsync(nombreEscenaMinijuego, LoadSceneMode.Additive);
 
-        while (!carga.isDone)
-        {
-            yield return null;
-        }
+        while (!carga.isDone) yield return null;
 
+        escenaYaCargada = true;
         Scene escenaMinijuego = SceneManager.GetSceneByName(nombreEscenaMinijuego);
         if (escenaMinijuego.IsValid())
         {
             SceneManager.SetActiveScene(escenaMinijuego);
         }
 
-        // CORRECCIÓN: En lugar de apagar el Camera.main genérico (que puede ser la cámara principal),
-        // desactivamos únicamente el componente de la cámara anterior si sigue activa, 
-        // o dejamos que la cámara del minijuego (que está en su propia escena) tome el control visual.
-        Camera[] todasLasCamaras = FindObjectsByType<Camera>(FindObjectsSortMode.None);
-        foreach (Camera c in todasLasCamaras)
-        {
-            // Si la cámara pertenece a la escena principal (no a la del minijuego), la desactivamos temporalmente
-            if (c.gameObject.scene != escenaMinijuego)
-            {
-                c.gameObject.SetActive(false);
-            }
-        }
-
-        Debug.Log($"🎮 Minijuego Cargado: {nombreEscenaMinijuego}");
-    }
-
-    public void FinalizarMiniJuego()
-    {
-        if (!estaActivo) return;
-
-        if (rutinaDescarga != null) StopCoroutine(rutinaDescarga);
-        rutinaDescarga = StartCoroutine(DescargarMinijuegoRutina());
+        Debug.Log($"🎮 Minijuego Cargado por primera vez: {nombreEscenaMinijuego}");
     }
 
     private IEnumerator DescargarMinijuegoRutina()
     {
-        // 1. Reactivar la cámara principal del mundo y sus objetos
-        Camara cam = FindFirstObjectByType<Camara>(FindObjectsInactive.Include);
-        if (cam != null)
-        {
-            cam.gameObject.SetActive(true);
-            cam.SetModoUI(false);
-        }
+        AlternarEscenaPrincipal(true);
 
-        // 2. Volver a encender los objetos que estaban en la lista (Jugador, etc.)
-        foreach (GameObject obj in objetosParaDesactivar)
+        if (escenaYaCargada)
         {
-            if (obj != null)
-            {
-                obj.SetActive(true);
-            }
-        }
-
-        AsyncOperation descarga = SceneManager.UnloadSceneAsync(nombreEscenaMinijuego);
-
-        while (!descarga.isDone)
-        {
-            yield return null;
+            AsyncOperation descarga = SceneManager.UnloadSceneAsync(nombreEscenaMinijuego);
+            while (!descarga.isDone) yield return null;
+            escenaYaCargada = false;
         }
 
         estaActivo = false;

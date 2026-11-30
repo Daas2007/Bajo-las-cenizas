@@ -11,7 +11,7 @@ public class CandadoControllerNivel2 : MonoBehaviour
     public CandadoDigito[] digitos;
 
     [Header("UI")]
-    [Tooltip("Panel UI del puzzle. Se activará/desactivará desde aquí (fallback).")]
+    [Tooltip("Panel UI del puzzle. Se activará y desactivará directamente desde aquí.")]
     public GameObject panelPuzzle;
 
     [Header("Eventos")]
@@ -19,11 +19,11 @@ public class CandadoControllerNivel2 : MonoBehaviour
     public UnityEvent AlIntentoFallido;
 
     [Header("Integración con puzzle de caja")]
-    [SerializeField] private CandadoPuzzle puzzle;
+    [SerializeField] private CandadoPuzzleNivel2 puzzle;
 
     [Header("Bloqueo de jugador/cámara")]
     [SerializeField] private MonoBehaviour scriptMovimientoJugador;
-    [SerializeField] private MonoBehaviour scriptCamara;
+    [SerializeField] private NewCamara camaraScript;
 
     private bool puzzleActivo = false;
     private PuzzleUI puzzleUI;
@@ -36,20 +36,23 @@ public class CandadoControllerNivel2 : MonoBehaviour
         if (codigoCorrecto == null || codigoCorrecto.Length != cantidadDigitos)
             codigoCorrecto = new int[cantidadDigitos];
 
+        // Aseguramos que el panel inicie apagado
+        if (panelPuzzle != null)
+        {
+            panelPuzzle.SetActive(false);
+            puzzleUI = panelPuzzle.GetComponentInChildren<PuzzleUI>();
+        }
+
+        if (camaraScript == null)
+        {
+            camaraScript = FindFirstObjectByType<NewCamara>();
+        }
+
         if (puzzle != null)
         {
             AlDesbloquear.RemoveListener(puzzle.Desbloquear);
             AlDesbloquear.AddListener(puzzle.Desbloquear);
             Debug.Log("[CandadoControllerNivel2] Listener agregado: AlDesbloquear -> puzzle.Desbloquear");
-        }
-
-        if (panelPuzzle != null)
-        {
-            puzzleUI = panelPuzzle.GetComponentInChildren<PuzzleUI>();
-            if (puzzleUI == null)
-            {
-                Debug.Log("[CandadoControllerNivel2] No se encontró PuzzleUI en panelPuzzle (opcional).");
-            }
         }
 
         AlIntentoFallido.RemoveAllListeners();
@@ -62,54 +65,52 @@ public class CandadoControllerNivel2 : MonoBehaviour
 
     public void ActivarPuzzle()
     {
-        if (puzzleActivo)
-        {
-            Debug.Log("[CandadoControllerNivel2] ActivarPuzzle llamado pero el puzzle ya está activo.");
-            return;
-        }
+        if (puzzleActivo) return;
 
         puzzleActivo = true;
 
+        // Bloquear movimiento y poner cámara en modo UI (igual que en los televisores)
         if (scriptMovimientoJugador != null) scriptMovimientoJugador.enabled = false;
-        if (scriptCamara != null) scriptCamara.enabled = false;
 
-        CanvasController canvas = FindFirstObjectByType<CanvasController>();
-        if (canvas != null)
+        if (camaraScript != null)
         {
-            canvas.MostrarPanelCandado();
-        }
-        else if (panelPuzzle != null)
-        {
-            panelPuzzle.SetActive(true);
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-            Time.timeScale = 0f;
+            camaraScript.EntrarModoUI();
         }
         else
         {
-            Debug.LogWarning("[CandadoControllerNivel2] No se encontró CanvasController ni panelPuzzle asignado.");
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
-        Debug.Log("[CandadoControllerNivel2] Puzzle activado: jugador y cámara bloqueados.");
+        // Activar el panel directamente sin depender de CanvasController
+        if (panelPuzzle != null)
+        {
+            panelPuzzle.SetActive(true);
+        }
+        else
+        {
+            Debug.LogWarning("[CandadoControllerNivel2] No hay ningún panelPuzzle asignado en el Inspector.");
+        }
+
+        Debug.Log("[CandadoControllerNivel2] Panel activado directamente.");
     }
 
     public void DesactivarPuzzle()
     {
-        if (!puzzleActivo)
-        {
-            Debug.Log("[CandadoControllerNivel2] DesactivarPuzzle llamado pero el puzzle no estaba activo.");
-        }
-
         puzzleActivo = false;
 
-        if (scriptMovimientoJugador != null) scriptMovimientoJugador.enabled = true;
-        if (scriptCamara != null) scriptCamara.enabled = true;
-
-        Camara camara = FindFirstObjectByType<Camara>();
-
-        if (camara != null)
+        // Apagar el panel directamente
+        if (panelPuzzle != null)
         {
-            camara.SetModoUI(false);
+            panelPuzzle.SetActive(false);
+        }
+
+        // Restaurar movimiento y cámara del Nivel 2
+        if (scriptMovimientoJugador != null) scriptMovimientoJugador.enabled = true;
+
+        if (camaraScript != null)
+        {
+            camaraScript.SalirModoUI();
         }
         else
         {
@@ -117,12 +118,8 @@ public class CandadoControllerNivel2 : MonoBehaviour
             Cursor.visible = false;
         }
 
-        if (panelPuzzle != null) panelPuzzle.SetActive(false);
-
         Time.timeScale = 1f;
-        CanvasController cc = FindAnyObjectByType<CanvasController>();
-        if (cc != null) cc.panelUIActivo();
-        Debug.Log("[CandadoControllerNivel2] Puzzle desactivado: jugador y cámara restaurados.");
+        Debug.Log("[CandadoControllerNivel2] Panel desactivado y control restaurado.");
     }
 
     public void VerificarCodigo()
@@ -140,7 +137,6 @@ public class CandadoControllerNivel2 : MonoBehaviour
 
         for (int i = 0; i < digitos.Length; i++)
         {
-            // Si algún televisor aún no da número (-1) o el dígito no coincide, falla
             if (codigoCorrecto[i] == -1 || digitos[i].valor != codigoCorrecto[i])
             {
                 Debug.Log("[CandadoControllerNivel2] Código incorrecto. Disparando AlIntentoFallido.");

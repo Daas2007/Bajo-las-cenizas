@@ -17,20 +17,21 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
     int tornillosRestantes;
 
     [Header("Utilidades Cambio Escenario")]
-    [SerializeField] GameObject FondoNormal;   
-    [SerializeField] GameObject FondoSinEnemigo;   
-    [SerializeField] GameObject FondoConEnemigo; 
+    [SerializeField] GameObject FondoNormal;
+    [SerializeField] GameObject FondoSinEnemigo;
+    [SerializeField] GameObject FondoConEnemigo;
 
     [Header("Screamer Assets")]
-    [SerializeField] GameObject fondoScreamer;      
-    [SerializeField] AudioSource audioSourceScreamer; 
-    [SerializeField] AudioClip sonidoScreamer; 
+    [SerializeField] GameObject fondoScreamer;
+    [SerializeField] AudioSource audioSourceScreamer;
+    [SerializeField] AudioClip sonidoScreamer;
 
     [Header("Estado del jugador")]
     [SerializeField] bool estaEnCama = false;
     [SerializeField] bool alertaActiva = false;
 
     private Coroutine rutinaAtaque;
+    private bool progresoIniciado = false; // Controla si ya hay una partida en curso para no borrar los tornillos al pausar
 
     private void Awake()
     {
@@ -54,9 +55,6 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
         ResetearFondos();
     }
 
-    // Se elimina OnEnable() para evitar que IniciarMiniJuego() se ejecute dos veces
-
-
     public void IniciarMiniJuego()
     {
         if (canvasMinijuego != null)
@@ -64,7 +62,29 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
             canvasMinijuego.SetActive(true);
         }
 
-        TornillosSacados = 0;
+        Camara cam = Camera.main != null ? Camera.main.GetComponent<Camara>() : FindFirstObjectByType<Camara>();
+        if (cam != null)
+        {
+            cam.SetModoUI(true);
+        }
+
+        // Solo reiniciamos los tornillos si es la primera vez que entra o si murió por un Screamer
+        if (!progresoIniciado)
+        {
+            progresoIniciado = true;
+            TornillosSacados = 0;
+            tornillosRestantes = listaTornillos.Length;
+
+            foreach (TornillosMinijuego tornillo in listaTornillos)
+            {
+                if (tornillo != null)
+                {
+                    tornillo.EstadoTornillo(this);
+                }
+            }
+        }
+
+        // Restablecemos la vista normal (fuera de la cama y sin alerta activa) al reanudar
         estaEnCama = false;
         alertaActiva = false;
 
@@ -74,25 +94,31 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
             FondoNormal.SetActive(true);
         }
 
+        // Si ya había sacado todos los tornillos antes de salir, mantenemos visible el botón de terminar
+        if (botonTerminarMinijuego != null)
+        {
+            botonTerminarMinijuego.SetActive(TornillosSacados >= listaTornillos.Length);
+        }
+    }
+
+    // NUEVO: Oculta el canvas y devuelve el control al jugador sin borrar los tornillos sacados
+    public void PausarMiniJuego()
+    {
         Camara cam = Camera.main != null ? Camera.main.GetComponent<Camara>() : FindFirstObjectByType<Camara>();
         if (cam != null)
         {
-            cam.SetModoUI(true);
+            cam.SetModoUI(false);
         }
 
-        if (botonTerminarMinijuego != null)
+        if (rutinaAtaque != null) StopCoroutine(rutinaAtaque);
+        alertaActiva = false;
+
+        if (canvasMinijuego != null)
         {
-            botonTerminarMinijuego.SetActive(false);
+            canvasMinijuego.SetActive(false);
         }
 
-        tornillosRestantes = listaTornillos.Length;
-        foreach (TornillosMinijuego tornillo in listaTornillos)
-        {
-            if (tornillo != null)
-            {
-                tornillo.EstadoTornillo(this);
-            }
-        }
+        Debug.Log($"⏸️ MiniJuego 1 Pausado. Tornillos conservados: {TornillosSacados} / {listaTornillos.Length}");
     }
 
     public void CambioDeFondo()
@@ -173,6 +199,7 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
     {
         if (rutinaAtaque != null) StopCoroutine(rutinaAtaque);
 
+        progresoIniciado = false; // Al morir, el progreso se borra para empezar de cero
         TornillosSacados = 0;
         tornillosRestantes = listaTornillos.Length;
         estaEnCama = false;
@@ -237,6 +264,7 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
         }
 
         if (rutinaAtaque != null) StopCoroutine(rutinaAtaque);
+        progresoIniciado = false;
         canvasMinijuego.SetActive(false);
     }
 
