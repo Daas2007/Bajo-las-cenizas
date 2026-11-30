@@ -1,11 +1,15 @@
 ﻿using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
-public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable
+public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable, IProveedorDigito
 {
     [Header("Referencias UI y Minijuego")]
     [SerializeField] private GameObject canvasDeMinijuego;
     [SerializeField] private GameObject scriptMinijuegoObject;
+
+    [Tooltip("Opcional: Arrastra aquí el botón de 'Finalizar' de este Canvas para conectarlo automáticamente.")]
+    [SerializeField] private Button botonFinalizarMinijuego;
 
     [Header("Referencia a la Cámara Principal")]
     [SerializeField] private NewCamara camaraScript;
@@ -20,8 +24,6 @@ public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable
     private IMiniJuego miniJuegoInterface;
     private bool minijuegoCompletado = false;
     private int numeroAsignado = -1;
-
-    // Saber si este televisor específico tiene el minijuego abierto ahora mismo
     private bool minijuegoAbierto = false;
 
     private void Awake()
@@ -36,11 +38,16 @@ public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable
         if (candadoCombinacion == null) candadoCombinacion = FindFirstObjectByType<CandadoCombinacion>();
 
         if (textoNumeroPantalla != null) textoNumeroPantalla.text = textoPorDefecto;
+
+        if (botonFinalizarMinijuego != null)
+        {
+            botonFinalizarMinijuego.onClick.RemoveListener(CompletarMinijuegoDesdeBoton);
+            botonFinalizarMinijuego.onClick.AddListener(CompletarMinijuegoDesdeBoton);
+        }
     }
 
     private void Update()
     {
-        // Permitir salir rápidamente con ESC si el minijuego está abierto
         if (minijuegoAbierto && Input.GetKeyDown(KeyCode.Escape))
         {
             AbandonarMinijuegoTemporalmente();
@@ -62,31 +69,31 @@ public class ActivadorDeMinijuegos : MonoBehaviour, IInteractuable
         if (miniJuegoInterface != null) miniJuegoInterface.IniciarMiniJuego();
     }
 
-    // Llamar a este método desde un botón "Salir / Volver" o con ESC
+    public void CompletarMinijuegoDesdeBoton()
+    {
+        CerrarMinijuego(true);
+    }
+
     public void AbandonarMinijuegoTemporalmente()
     {
         CerrarMinijuego(false);
     }
 
-    // Llamar a este método (o CerrarMinijuego() sin parámetros para compatibilidad) cuando se GANA
     public void CerrarMinijuego(bool fueCompletado = true)
     {
         minijuegoAbierto = false;
 
         if (miniJuegoInterface != null)
         {
-            // Si fueCompletado es true, se limpia/descarga. Si es false, solo se pausa/oculta.
             if (fueCompletado)
                 miniJuegoInterface.FinalizarMiniJuego();
             else
-                // Asegúrate de agregar PausarMiniJuego() a tu interfaz IMiniJuego
                 miniJuegoInterface.PausarMiniJuego();
         }
 
         if (canvasDeMinijuego != null) canvasDeMinijuego.SetActive(false);
         if (camaraScript != null) camaraScript.SalirModoUI();
 
-        // Solo damos el código y guardamos si realmente terminó el minijuego
         if (fueCompletado && !minijuegoCompletado)
         {
             minijuegoCompletado = true;

@@ -1,5 +1,4 @@
-﻿
-using UnityEngine;
+﻿using UnityEngine;
 
 public class VictoriaMinijuego2 : MonoBehaviour
 {
@@ -8,11 +7,16 @@ public class VictoriaMinijuego2 : MonoBehaviour
     [SerializeField] private string tagJugador = "Player";
 
     [Header("Referencia al activador")]
-    [SerializeField] private ActivadorDeMinijuegos activador;
+    [Tooltip("Arrastra aquí el televisor (ActivadorDeMinijuegos) que abre este minijuego.")]
+    [SerializeField] private ActivadorDeMinijuegos2 activador;
 
-    private bool victoriaActivada;
+    private bool victoriaActivada = false;
 
-
+    private void OnEnable()
+    {
+        // Reiniciamos la bandera cada vez que se vuelva a abrir el minijuego
+        victoriaActivada = false;
+    }
 
     public void GanarMinijuego()
     {
@@ -20,12 +24,19 @@ public class VictoriaMinijuego2 : MonoBehaviour
             return;
 
         victoriaActivada = true;
-
         Debug.Log("¡Victoria detectada!");
 
-        // Buscar el activador en las escenas cargadas.
-        ActivadorDeMinijuegos activador =
-            FindFirstObjectByType<ActivadorDeMinijuegos>();
+        // 1. Finalizamos primero la lógica interna del minijuego antes de apagar el Canvas
+        if (MiniJuego2.Instance != null)
+        {
+            MiniJuego2.Instance.FinalizarMiniJuego();
+        }
+
+        // 2. Usamos el activador asignado en el Inspector; si está vacío, lo buscamos como respaldo
+        if (activador == null)
+        {
+            activador = FindFirstObjectByType<ActivadorDeMinijuegos2>();
+        }
 
         if (activador != null)
         {
@@ -33,22 +44,23 @@ public class VictoriaMinijuego2 : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning(
-                "No se encontró ActivadorDeMinijuegos."
-            );
-        }
-
-        // Después, finalizar el minijuego.
-        if (MiniJuego2.Instance != null)
-        {
-            MiniJuego2.Instance.FinalizarMiniJuego();
+            Debug.LogWarning("No se encontró ActivadorDeMinijuegos.");
         }
     }
 
+    // Soporte para Física 2D (BoxCollider2D, CircleCollider2D, etc.)
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (cerrarAlEntrarEnTrigger && other.CompareTag(tagJugador))
+        {
+            GanarMinijuego();
+        }
+    }
+
+    // Soporte para Física 3D (BoxCollider, CapsuleCollider, etc.)
     private void OnTriggerEnter(Collider other)
     {
-        if (cerrarAlEntrarEnTrigger &&
-            other.CompareTag(tagJugador))
+        if (cerrarAlEntrarEnTrigger && other.CompareTag(tagJugador))
         {
             GanarMinijuego();
         }

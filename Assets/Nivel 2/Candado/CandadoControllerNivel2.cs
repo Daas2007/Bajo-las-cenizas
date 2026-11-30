@@ -10,6 +10,13 @@ public class CandadoControllerNivel2 : MonoBehaviour
     [Header("Referencias")]
     public CandadoDigito[] digitos;
 
+    [Header("Referencias Físicas (Candado y Tapa)")]
+    [Tooltip("Arrastra aquí el GameObject del candado físico que se ocultará al acertar el código.")]
+    [SerializeField] private GameObject objetoCandado;
+
+    [Tooltip("Arrastra aquí la tapa con el script TapaInteractuable para habilitar su apertura.")]
+    [SerializeField] private TapaInteractuable tapa;
+
     [Header("UI")]
     [Tooltip("Panel UI del puzzle. Se activará y desactivará directamente desde aquí.")]
     public GameObject panelPuzzle;
@@ -18,7 +25,7 @@ public class CandadoControllerNivel2 : MonoBehaviour
     public UnityEvent AlDesbloquear;
     public UnityEvent AlIntentoFallido;
 
-    [Header("Integración con puzzle de caja")]
+    [Header("Integración con puzzle de caja (Opcional)")]
     [SerializeField] private CandadoPuzzleNivel2 puzzle;
 
     [Header("Bloqueo de jugador/cámara")]
@@ -35,6 +42,10 @@ public class CandadoControllerNivel2 : MonoBehaviour
 
         if (codigoCorrecto == null || codigoCorrecto.Length != cantidadDigitos)
             codigoCorrecto = new int[cantidadDigitos];
+
+        // Si no arrastraste objetoCandado manualmente, asume que es este mismo GameObject
+        if (objetoCandado == null)
+            objetoCandado = gameObject;
 
         // Aseguramos que el panel inicie apagado
         if (panelPuzzle != null)
@@ -153,7 +164,22 @@ public class CandadoControllerNivel2 : MonoBehaviour
             puzzle.Desbloquear();
         }
 
+        // 1. Habilitar la tapa para que pase al layer Interaccion y se pueda abrir
+        if (tapa != null)
+        {
+            tapa.HabilitarInteraccion();
+            Debug.Log("[CandadoControllerNivel2] Tapa habilitada para interactuar.");
+        }
+
+        // 2. Cerrar el panel UI y devolver el control al jugador ANTES de apagar el objeto del candado
         DesactivarPuzzle();
+
+        // 3. Desactivar el objeto físico del candado
+        if (objetoCandado != null)
+        {
+            objetoCandado.SetActive(false);
+            Debug.Log("[CandadoControllerNivel2] Candado físico desactivado.");
+        }
     }
 
     public void EstablecerCodigo(int[] nuevoCodigo)

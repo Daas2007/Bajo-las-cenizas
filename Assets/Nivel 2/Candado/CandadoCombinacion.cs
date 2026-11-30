@@ -7,8 +7,8 @@ public class CandadoCombinacion : MonoBehaviour, IInteractuable
     [SerializeField] private CandadoControllerNivel2 candadoController;
 
     [Header("Referencias de Minijuegos")]
-    [Tooltip("Arrastra los televisores en el orden exacto de los dígitos (Izquierda a Derecha).")]
-    [SerializeField] private ActivadorDeMinijuegos[] televisores;
+    [Tooltip("Arrastra aquí los 3 objetos de los televisores (o sus componentes ActivadorDeMinijuegos 1, 2 y 3) en el orden exacto de los dígitos (Izquierda a Derecha).")]
+    [SerializeField] private GameObject[] televisores;
 
     private bool candadoAbierto = false;
 
@@ -22,11 +22,6 @@ public class CandadoCombinacion : MonoBehaviour, IInteractuable
 
     private void Start()
     {
-        if (televisores == null || televisores.Length == 0)
-        {
-            televisores = FindObjectsByType<ActivadorDeMinijuegos>(FindObjectsSortMode.None);
-        }
-
         // Suscribimos el estado de abierto al evento del controlador
         if (candadoController != null)
         {
@@ -37,7 +32,7 @@ public class CandadoCombinacion : MonoBehaviour, IInteractuable
     }
 
     /// <summary>
-    /// Extrae los números de los televisores como un arreglo de enteros y se los envía al controlador.
+    /// Extrae los números de cualquier televisor (Activador 1, 2 o 3) y se los envía al controlador.
     /// </summary>
     public void SincronizarCodigoConTelevisores()
     {
@@ -51,9 +46,21 @@ public class CandadoCombinacion : MonoBehaviour, IInteractuable
         {
             if (i < televisores.Length && televisores[i] != null)
             {
-                int numero = televisores[i].GetNumeroAsignado();
-                nuevoCodigo[i] = numero;
-                debugCodigo += (numero != -1) ? numero.ToString() : "?";
+                // Busca cualquier script en ese televisor que implemente IProveedorDigito (1, 2 o 3)
+                IProveedorDigito proveedor = televisores[i].GetComponent<IProveedorDigito>();
+
+                if (proveedor != null)
+                {
+                    int numero = proveedor.GetNumeroAsignado();
+                    nuevoCodigo[i] = numero;
+                    debugCodigo += (numero != -1) ? numero.ToString() : "?";
+                }
+                else
+                {
+                    Debug.LogWarning($"⚠ El objeto '{televisores[i].name}' no tiene un script con IProveedorDigito.");
+                    nuevoCodigo[i] = -1;
+                    debugCodigo += "?";
+                }
             }
             else
             {
@@ -78,7 +85,6 @@ public class CandadoCombinacion : MonoBehaviour, IInteractuable
             return;
         }
 
-        // Actualizamos el código justo antes de abrir el Canvas
         SincronizarCodigoConTelevisores();
 
         if (candadoController != null)

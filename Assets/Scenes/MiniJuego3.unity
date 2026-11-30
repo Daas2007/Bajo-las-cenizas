@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 131444782}
   m_Layer: 0
   m_Name: Jugador
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -312,10 +312,10 @@ GameObject:
   - component: {fileID: 344111550}
   - component: {fileID: 344111549}
   - component: {fileID: 344111548}
-  - component: {fileID: 344111551}
+  - component: {fileID: 344111553}
   - component: {fileID: 344111552}
   m_Layer: 0
-  m_Name: Enemigo
+  m_Name: Victoria
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -437,21 +437,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &344111551
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 344111547}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed4b7adfd78485340969cdae1c176d2e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  cerrarAlEntrarEnTrigger: 1
-  tagJugador: Player
-  activador: {fileID: 2325374014855438212, guid: 2785e47eafe75b948ac3a30e2074ac4d, type: 3}
 --- !u!114 &344111552
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -465,6 +450,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   velocidadScroll: 8
+--- !u!114 &344111553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 344111547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b00d380f943ac594a8dec7862df1afde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cerrarAlEntrarEnTrigger: 1
+  tagJugador: Player
+  activador: {fileID: 0}
 --- !u!1 &512877789
 GameObject:
   m_ObjectHideFlags: 0
@@ -965,6 +965,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5637147521c74554d90e1ec2b7dbdc9c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  puntoOrigen: {fileID: 0}
 --- !u!114 &1039791972
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1011,6 +1012,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5637147521c74554d90e1ec2b7dbdc9c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  puntoOrigen: {fileID: 0}
 --- !u!114 &1113638040
 MonoBehaviour:
   m_ObjectHideFlags: 0
