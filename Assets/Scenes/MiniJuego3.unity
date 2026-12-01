@@ -664,7 +664,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -709,10 +709,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   obstacle:
   - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
-  - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
-  - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
-  - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
-  - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
+  - {fileID: 4066207405035484991, guid: e99ad761ee16b8e4491463bff2f58626, type: 3}
   JefeFinal: {fileID: 344111547}
 --- !u!1 &1039791966
 GameObject:

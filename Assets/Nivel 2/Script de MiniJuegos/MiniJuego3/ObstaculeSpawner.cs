@@ -19,22 +19,25 @@ public class ObstaculeSpawner : MonoBehaviour
     {
         while (true)
         {
-             int randomIndex = Random.Range(0, obstacle.Length);
+            int randomIndex = Random.Range(0, obstacle.Length);
 
             float minTime = 1.4f;
             float maxTime = 2f;
             float randomTime = Random.Range(minTime, maxTime);
             Instantiate(obstacle[randomIndex], transform.position, Quaternion.identity);
             yield return new WaitForSeconds(randomTime);
-        }       
+        }
     }
 
     public void OnTriggerEnter2D(Collider2D collision)
     {
-        Destroy(collision.gameObject);
+        if (collision.CompareTag("Obstaculo"))
+        {
+            Destroy(collision.gameObject);
+        }
     }
 
-   private IEnumerator SpawnFinal()
+    private IEnumerator SpawnFinal()
     {
         yield return new WaitForSeconds(45f);
         Debug.Log("Ya pasaron 45 Segundos");
