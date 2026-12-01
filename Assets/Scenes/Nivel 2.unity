@@ -15,15 +15,15 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0, g: 0.014172753, b: 0.103773594, a: 1}
+  m_FogColor: {r: 0.044544328, g: 0.05365653, b: 0.103773594, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.12
+  m_FogDensity: 0.131
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
   m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
-  m_AmbientIntensity: 0.87
+  m_AmbientIntensity: 0
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.08050018, g: 0.23660623, b: 0.6320754, a: 1}
   m_SkyboxMaterial: {fileID: 2100000, guid: 2039a0ad0a9d05549928b70362f54902, type: 2}
@@ -2808,7 +2808,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 57fb91d6aa8896742855cca6d1bab1d7, type: 2}
+  - {fileID: 2100000, guid: a5d7ce31233830e4e90138e06b54c09f, type: 2}
   - {fileID: 2100000, guid: 991fcb72b24138e499b38999e8cb1cf2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -19809,7 +19809,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c682dde42f0b1c04fbc0a5d0a4cf6e41, type: 2}
+  - {fileID: 2100000, guid: fc5bbf11f04cda94b96190a2a2143a45, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21715,7 +21715,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b104bf06d7784264299c447223ce6cdf, type: 2}
+  - {fileID: 2100000, guid: a5d7ce31233830e4e90138e06b54c09f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -30698,7 +30698,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 8630880c42d7d304bb3ab2042f7b0937, type: 2}
+  - {fileID: 2100000, guid: fc5bbf11f04cda94b96190a2a2143a45, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -46231,7 +46231,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 57fb91d6aa8896742855cca6d1bab1d7, type: 2}
+  - {fileID: 2100000, guid: a5d7ce31233830e4e90138e06b54c09f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

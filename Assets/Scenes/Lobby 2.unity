@@ -674,7 +674,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: dialogos.Array.data[1].texto
-      value: "\xBF\xA1QUE SE SUPONE QUE ERA ESA COSA?!"
+      value: QUE SE SUPONE QUE ERA ESA COSA?!!
       objectReference: {fileID: 0}
     - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: dialogos.Array.data[2].texto
@@ -682,7 +682,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: dialogos.Array.data[3].texto
-      value: "\xBFInsinuas que yo lo trage aqui?"
+      value: Insinuas que yo lo trage aqui?
       objectReference: {fileID: 0}
     - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: dialogos.Array.data[5].texto
@@ -702,11 +702,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: dialogos.Array.data[9].texto
-      value: "\xBFAlguna recomendacion?"
+      value: Alguna recomendacion?
       objectReference: {fileID: 0}
     - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: dialogos.Array.data[10].texto
-      value: "Mmm... intenca agarrar a los peque\xF1os"
+      value: "Mmm... intenta agarrar a los peque\xF1os"
       objectReference: {fileID: 0}
     - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: dialogos.Array.data[11].texto

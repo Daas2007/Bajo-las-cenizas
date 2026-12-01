@@ -30276,7 +30276,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: dialogos.Array.data[0].texto
-      value: "\xBFY bueno que tengo que hacer?"
+      value: Y bueno, que tengo que hacer?
       objectReference: {fileID: 0}
     - target: {fileID: 9155654798097984999, guid: a8e828dc69e351e4088f739fbfa7c862, type: 3}
       propertyPath: dialogos.Array.data[1].texto
