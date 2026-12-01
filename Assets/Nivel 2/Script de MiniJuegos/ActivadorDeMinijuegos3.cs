@@ -79,6 +79,26 @@ public class ActivadorDeMinijuegos3 : MonoBehaviour, IInteractuable, IProveedorD
         CerrarMinijuego(false);
     }
 
+    /// <summary>
+    /// Cierra el minijuego 3 al chocar con un obstáculo: devuelve el control al jugador
+    /// y descarga la escena para que al volver a entrar se cargue desde 0.
+    /// </summary>
+    public void CerrarYReiniciarPorDerrota()
+    {
+        minijuegoAbierto = false;
+        minijuegoCompletado = false;
+
+        if (miniJuegoInterface != null)
+        {
+            miniJuegoInterface.FinalizarMiniJuego();
+        }
+
+        if (canvasDeMinijuego != null) canvasDeMinijuego.SetActive(false);
+        if (camaraScript != null) camaraScript.SalirModoUI();
+
+        Debug.Log("💀 Minijuego 3 cerrado por derrota. Se reiniciará desde 0 al volver a entrar.");
+    }
+
     public void CerrarMinijuego(bool fueCompletado = true)
     {
         minijuegoAbierto = false;

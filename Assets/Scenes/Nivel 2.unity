@@ -11080,7 +11080,7 @@ MonoBehaviour:
   Gameplay_Obj: {fileID: 6834697938890656189}
   MensajeParaSaltarCinematica: {fileID: 1389069476}
   ConfirmacionParaSaltar: 0
-  PermitirSalto: 0
+  PermitirSalto: 1
 --- !u!4 &487922004
 Transform:
   m_ObjectHideFlags: 0

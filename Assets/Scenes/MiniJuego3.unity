@@ -605,7 +605,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 082b0c136654c7442ac44cf44a60068c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  obstacle: []
+  obstacle:
+  - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
+  - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
+  - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
+  - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
+  - {fileID: 3547464591896461682, guid: e6ec56230c28f1a41bf46dd96cd424f6, type: 3}
   JefeFinal: {fileID: 344111547}
 --- !u!1 &1039791966
 GameObject:
@@ -1139,7 +1144,7 @@ GameObject:
   - component: {fileID: 1702423362}
   - component: {fileID: 1702423361}
   m_Layer: 0
-  m_Name: Sprite-0001-Sheet_0
+  m_Name: Jugador
   m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
