@@ -16747,9 +16747,9 @@ GameObject:
   - component: {fileID: 8897240365345171597}
   - component: {fileID: 3129779574965031025}
   - component: {fileID: 8897240365345171598}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Puertas
-  m_TagString: Portal
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

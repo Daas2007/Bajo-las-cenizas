@@ -11,10 +11,10 @@ public class Continuara : MonoBehaviour
 
     [Header("Configuración de Tiempo y Escena")]
     [Tooltip("Segundos que tarda el texto en aparecer por completo")]
-    [SerializeField] private float duracionFadeIn = 2.5f;
+    [SerializeField] private float duracionFadeIn = 5f;
 
     [Tooltip("Segundos de espera antes de volver al menú de inicio")]
-    [SerializeField] private float tiempoEsperaAntesDeMenu = 7f;
+    [SerializeField] private float tiempoEsperaAntesDeMenu = 10f;
 
     [Tooltip("Nombre exacto de la escena del menú principal")]
     [SerializeField] private string nombreEscenaMenu = "MainMenu";
@@ -46,7 +46,7 @@ public class Continuara : MonoBehaviour
 
     private IEnumerator SecuenciaContinuara()
     {
-        // 1. Aumentar opacidad del TextMeshPro gradualmente hasta que sea 100% visible
+        // 1. Aumentar opacidad del TextMeshPro gradualmente durante 5 segundos hasta que sea 100% visible
         if (textoContinuara != null && duracionFadeIn > 0f)
         {
             float tiempoTranscurrido = 0f;
@@ -64,7 +64,7 @@ public class Continuara : MonoBehaviour
             textoContinuara.color = new Color(c.r, c.g, c.b, 1f);
         }
 
-        // 2. Esperar 7 segundos antes de ir al menú de inicio
+        // 2. Esperar 10 segundos antes de ir al menú de inicio
         yield return new WaitForSeconds(tiempoEsperaAntesDeMenu);
 
         // 3. Liberar el cursor para que el jugador pueda usar los botones del menú
