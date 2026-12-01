@@ -21,8 +21,8 @@ public class ObstaculeSpawner : MonoBehaviour
         {
              int randomIndex = Random.Range(0, obstacle.Length);
 
-            float minTime = 1f;
-            float maxTime = 1.8f;
+            float minTime = 1.4f;
+            float maxTime = 2f;
             float randomTime = Random.Range(minTime, maxTime);
             Instantiate(obstacle[randomIndex], transform.position, Quaternion.identity);
             yield return new WaitForSeconds(randomTime);
