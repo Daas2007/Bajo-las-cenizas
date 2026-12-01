@@ -8,6 +8,9 @@ public class TornillosMinijuego : MonoBehaviour
     [SerializeField] int ClickMinimos = 70;
     [SerializeField] int ClickMaximos = 100;
 
+    [Header("Tablón asociado")]
+    [SerializeField] private TablonMinijuego tablonAsociado;
+
     int clicksRestantes;
     Button BotonTornillo;
     MiniJuego1 controladorPrincipal;
@@ -54,7 +57,6 @@ public class TornillosMinijuego : MonoBehaviour
 
         clicksRestantes--;
 
-        // FindObjectsInactive.Include asegura que lo encuentre aunque el padre haya estado desactivado
         if (controladorPrincipal == null)
         {
             controladorPrincipal = FindFirstObjectByType<MiniJuego1>(FindObjectsInactive.Include);
@@ -83,7 +85,6 @@ public class TornillosMinijuego : MonoBehaviour
         }
     }
 
-
     void RetirarTornillos()
     {
         BotonTornillo.interactable = false;
@@ -94,6 +95,12 @@ public class TornillosMinijuego : MonoBehaviour
         }
 
         gameObject.SetActive(false);
+
+        // Avisamos al tablón después de desactivar este tornillo para que verifique si ambos ya se quitaron
+        if (tablonAsociado != null)
+        {
+            tablonAsociado.VerificarEstadoTablon();
+        }
     }
 
     void sumaTornillos()

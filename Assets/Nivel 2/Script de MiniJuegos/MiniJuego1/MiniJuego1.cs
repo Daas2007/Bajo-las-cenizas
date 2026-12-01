@@ -11,6 +11,7 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
     [Header("Coleccion De Tornillos")]
     [SerializeField] TornillosMinijuego[] listaTornillos;
     [SerializeField] TornillosMinijuego tornillos;
+    [SerializeField] TablonMinijuego[] listaTablones;
 
     [Header("Conteo de tornillos")]
     [SerializeField] int TornillosSacados = 0;
@@ -31,7 +32,7 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
     [SerializeField] bool alertaActiva = false;
 
     private Coroutine rutinaAtaque;
-    private bool progresoIniciado = false; // Controla si ya hay una partida en curso para no borrar los tornillos al pausar
+    private bool progresoIniciado = false;
 
     private void Awake()
     {
@@ -68,7 +69,7 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
             cam.SetModoUI(true);
         }
 
-        // Solo reiniciamos los tornillos si es la primera vez que entra o si murió por un Screamer
+        // Solo reiniciamos los tornillos y tablones si es la primera vez que entra o si murió por un Screamer
         if (!progresoIniciado)
         {
             progresoIniciado = true;
@@ -80,6 +81,17 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
                 if (tornillo != null)
                 {
                     tornillo.EstadoTornillo(this);
+                }
+            }
+
+            if (listaTablones != null)
+            {
+                foreach (TablonMinijuego tablon in listaTablones)
+                {
+                    if (tablon != null)
+                    {
+                        tablon.ReiniciarTablon();
+                    }
                 }
             }
         }
@@ -101,7 +113,6 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
         }
     }
 
-    // NUEVO: Oculta el canvas y devuelve el control al jugador sin borrar los tornillos sacados
     public void PausarMiniJuego()
     {
         Camara cam = Camera.main != null ? Camera.main.GetComponent<Camara>() : FindFirstObjectByType<Camara>();
@@ -222,6 +233,17 @@ public class MiniJuego1 : MonoBehaviour, IMiniJuego
             if (tornillo != null)
             {
                 tornillo.ReiniciarTornillo(this);
+            }
+        }
+
+        if (listaTablones != null)
+        {
+            foreach (TablonMinijuego tablon in listaTablones)
+            {
+                if (tablon != null)
+                {
+                    tablon.ReiniciarTablon();
+                }
             }
         }
 
